@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 async function openDemo(page) {
   await page.goto('/');
-  await expect(page.locator('#connOverlay')).toBeHidden();
+  await expect(page.locator('#ecgCanvas')).toBeVisible();
 }
 
 test('live ECG pauses on other tabs and when the document is hidden, and stays near 30 fps', async ({ page }) => {

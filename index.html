@@ -160,7 +160,6 @@ body {
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
     }
 
-    .iphone-screen .conn-overlay,
     .iphone-screen .alert-overlay,
     .iphone-screen .save-toast {
         position: absolute;
@@ -189,43 +188,6 @@ body {
     color: var(--text-secondary);
     letter-spacing: 0.5px;
     margin-top: 2px;
-}
-
-/* ─── ESP32 Connection Status ─── */
-.header-connection {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
-}
-
-.connection-status {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    transition: color 0.4s;
-}
-
-.connection-steps {
-    display: flex;
-    gap: 3px;
-    align-items: center;
-}
-
-.conn-step {
-    width: 18px;
-    height: 3px;
-    border-radius: 2px;
-    background: rgba(51, 65, 85, 0.5);
-    transition: background 0.5s ease;
-}
-.conn-step.active {
-    background: var(--text-accent);
-    box-shadow: 0 0 6px rgba(129, 140, 248, 0.4);
-}
-.conn-step.done {
-    background: var(--success);
-    box-shadow: 0 0 6px rgba(34, 197, 94, 0.3);
 }
 
 /* ─── Main Content Area ─── */
@@ -1128,132 +1090,6 @@ button {
     color: #FCA5A5;
 }
 
-/* ─── ESP32 Connection Overlay ─── */
-.conn-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(11, 15, 25, 0.95);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    z-index: 50;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    padding: calc(var(--safe-area-top) + 16px) calc(var(--safe-area-right) + 16px) calc(var(--safe-area-bottom) + 16px) calc(var(--safe-area-left) + 16px);
-    overflow-y: auto;
-    transition: opacity 0.25s;
-}
-
-.conn-overlay.hidden {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.conn-anim-icon {
-    font-size: 48px;
-    animation: connPulse 1.5s ease infinite;
-}
-
-@keyframes connPulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.1); opacity: 0.7; }
-}
-
-.conn-anim-title {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text-primary);
-    letter-spacing: 0.5px;
-}
-
-.conn-anim-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: min(260px, 100%);
-}
-
-.conn-anim-step {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: rgba(30, 41, 59, 0.4);
-    border: 1px solid rgba(51, 65, 85, 0.3);
-    transition: all 0.2s ease;
-}
-
-.conn-anim-step.active {
-    background: rgba(99, 102, 241, 0.1);
-    border-color: rgba(99, 102, 241, 0.3);
-}
-
-.conn-anim-step.done {
-    background: rgba(16, 185, 129, 0.08);
-    border-color: rgba(16, 185, 129, 0.25);
-}
-
-.cas-icon {
-    font-size: 16px;
-    width: 22px;
-    text-align: center;
-    opacity: 0.4;
-    transition: opacity 0.3s;
-}
-
-.conn-anim-step.active .cas-icon,
-.conn-anim-step.done .cas-icon {
-    opacity: 1;
-}
-
-.cas-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    flex: 1;
-    transition: color 0.3s;
-}
-
-.conn-anim-step.active .cas-label {
-    color: var(--text-accent);
-}
-
-.conn-anim-step.done .cas-label {
-    color: var(--success);
-}
-
-.cas-check {
-    font-size: 14px;
-    opacity: 0;
-    transition: opacity 0.3s;
-    color: var(--success);
-}
-
-.conn-anim-step.done .cas-check {
-    opacity: 1;
-}
-
-.conn-spinner {
-    width: 14px;
-    height: 14px;
-    border: 2px solid rgba(129, 140, 248, 0.2);
-    border-top-color: var(--text-accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    opacity: 0;
-}
-
-.conn-anim-step.active .conn-spinner {
-    opacity: 1;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1268,51 +1104,10 @@ button {
     <div class="iphone-frame">
         <div class="iphone-screen">
 
-    <!-- ESP32 Connection Animation Overlay -->
-    <div class="conn-overlay" id="connOverlay" role="status" aria-live="polite" aria-label="ESP32 bağlantı durumu">
-        <div class="conn-anim-icon" aria-hidden="true">📡</div>
-        <div class="conn-anim-title">ESP32 Bağlantısı Kuruluyor</div>
-        <div class="conn-anim-steps">
-            <div class="conn-anim-step" id="connStep1">
-                <span class="cas-icon">🔍</span>
-                <span class="cas-label">Modül aranıyor...</span>
-                <div class="conn-spinner"></div>
-                <span class="cas-check">✓</span>
-            </div>
-            <div class="conn-anim-step" id="connStep2">
-                <span class="cas-icon">📶</span>
-                <span class="cas-label">Bluetooth bulundu</span>
-                <div class="conn-spinner"></div>
-                <span class="cas-check">✓</span>
-            </div>
-            <div class="conn-anim-step" id="connStep3">
-                <span class="cas-icon">⚙️</span>
-                <span class="cas-label">Kalibrasyon</span>
-                <div class="conn-spinner"></div>
-                <span class="cas-check">✓</span>
-            </div>
-            <div class="conn-anim-step" id="connStep4">
-                <span class="cas-icon">✅</span>
-                <span class="cas-label">Bağlandı</span>
-                <div class="conn-spinner"></div>
-                <span class="cas-check">✓</span>
-            </div>
-        </div>
-    </div>
-
     <!-- Header Section -->
     <header class="app-header">
         <div class="header-titles">
             <h1>AKILLI GİYSİ</h1>
-        </div>
-        <div class="header-connection" id="headerConnection">
-            <div class="connection-status" id="connectionStatus" role="status" aria-live="polite">● Bağlanıyor...</div>
-            <div class="connection-steps">
-                <div class="conn-step" id="hStep1"></div>
-                <div class="conn-step" id="hStep2"></div>
-                <div class="conn-step" id="hStep3"></div>
-                <div class="conn-step" id="hStep4"></div>
-            </div>
         </div>
     </header>
 
@@ -1600,15 +1395,21 @@ class ECGSimulator {
         this.baseBpm = 75;
         this.currentBpm = 75;
         this.baseStress = 30;
+        this.currentStress = 30;
         this.currentScenario = "Normal";
         
         this.phase = 0;
         this.noiseLevel = 0.05;
+        this.time = 0;
+        this.filteredNoise = 0;
+        this.skipBeat = false;
+        this.beatAmpScale = 1.0;
         
         this.p_wave = { amp: 0.15, width: 0.05, offset: -0.2 };
-        this.q_wave = { amp: -0.15, width: 0.02, offset: -0.05 };
-        this.r_wave = { amp: 1.5, width: 0.03, offset: 0.0 };
-        this.s_wave = { amp: -0.3, width: 0.02, offset: 0.05 };
+        this.q_wave = { amp: -0.18, width: 0.02, offset: -0.05 };
+        this.r_wave = { amp: 1.5, width: 0.024, offset: 0.0 };
+        this.s_wave = { amp: -0.35, width: 0.02, offset: 0.05 };
+        this.st_bridge = { amp: 0.25, width: 0.06, offset: 0.14 };
         this.t_wave = { amp: 0.25, width: 0.08, offset: 0.25 };
         
         this.isPanicing = false;
@@ -1628,13 +1429,13 @@ class ECGSimulator {
         } else if (scenario === "Panik Atak") {
             this.baseBpm = 135;
             this.baseStress = 85;
-            this.noiseLevel = 0.2;
+            this.noiseLevel = 0.16;
             this.isPanicing = true;
             this.isHeartAttack = false;
         } else if (scenario === "Kalp Krizi") {
             this.baseBpm = 165;
             this.baseStress = 98;
-            this.noiseLevel = 0.6;
+            this.noiseLevel = 0.42;
             this.isPanicing = false;
             this.isHeartAttack = true;
         }
@@ -1649,10 +1450,14 @@ class ECGSimulator {
         } else {
             this.currentBpm = this.baseBpm + (Math.random() * 4 - 2);
         }
+        this.currentStress = Math.max(5, Math.min(100, this.baseStress + (Math.random() * 10 - 5)));
+        this.skipBeat = this.isHeartAttack && Math.random() < 0.12;
+        this.beatAmpScale = this.isHeartAttack ? (0.75 + Math.random() * 0.45) : 1.0;
     }
 
-    getEcgPoint(dt = 0.016) {
-        let rrInterval = 60.0 / this.currentBpm;
+    getEcgPoint(dt = 1 / 120) {
+        this.time += dt;
+        const rrInterval = 60.0 / this.currentBpm;
         
         this.phase += dt / rrInterval;
         
@@ -1661,24 +1466,31 @@ class ECGSimulator {
             this.updateBpm();
         }
         
-        let centeredPhase = this.phase - 0.5;
+        const centeredPhase = this.phase - 0.5;
         let signal = 0;
         
-        if (!this.isHeartAttack || Math.random() > 0.05) {
-            signal += this.gaussian(centeredPhase, this.p_wave.amp, this.p_wave.width, this.p_wave.offset);
-            signal += this.gaussian(centeredPhase, this.q_wave.amp, this.q_wave.width, this.q_wave.offset);
-            signal += this.gaussian(centeredPhase, this.r_wave.amp, this.r_wave.width, this.r_wave.offset);
-            
-            let st_offset = this.isHeartAttack ? 0.3 : 0;
-            signal += this.gaussian(centeredPhase, this.s_wave.amp + st_offset, this.s_wave.width, this.s_wave.offset);
-            signal += this.gaussian(centeredPhase, this.t_wave.amp + st_offset, this.t_wave.width, this.t_wave.offset);
+        if (!this.skipBeat) {
+            const respMod = 1 + Math.sin(this.time * 1.1) * 0.04;
+            const ampScale = this.beatAmpScale * respMod;
+            const st_offset = this.isHeartAttack ? 0.3 : 0;
+
+            signal += this.gaussian(centeredPhase, this.p_wave.amp * this.beatAmpScale, this.p_wave.width, this.p_wave.offset);
+            signal += this.gaussian(centeredPhase, this.q_wave.amp * ampScale, this.q_wave.width, this.q_wave.offset);
+            signal += this.gaussian(centeredPhase, this.r_wave.amp * ampScale, this.r_wave.width, this.r_wave.offset);
+            signal += this.gaussian(centeredPhase, (this.s_wave.amp + st_offset) * this.beatAmpScale, this.s_wave.width, this.s_wave.offset);
+            if (this.isHeartAttack) {
+                signal += this.gaussian(centeredPhase, this.st_bridge.amp * this.beatAmpScale, this.st_bridge.width, this.st_bridge.offset);
+            }
+            signal += this.gaussian(centeredPhase, (this.t_wave.amp + st_offset) * this.beatAmpScale, this.t_wave.width, this.t_wave.offset);
         }
         
-        signal += (Math.random() - 0.5) * this.noiseLevel;
-        signal += Math.sin(Date.now() / 1000) * 0.1;
+        const rawNoise = (Math.random() - 0.5) * this.noiseLevel * 1.4;
+        this.filteredNoise += 0.55 * (rawNoise - this.filteredNoise);
+        signal += this.filteredNoise;
+        signal += Math.sin(this.time * 1.05) * 0.09 + Math.sin(this.time * 0.41) * 0.03;
         
         let stressLabel = "Normal";
-        let stress = this.baseStress + (Math.random() * 10 - 5);
+        const stress = this.currentStress;
         if (stress > 80) stressLabel = "Kritik";
         else if (stress > 60) stressLabel = "Yüksek";
         else if (stress > 40) stressLabel = "Orta";
@@ -1701,9 +1513,16 @@ class ECGSimulator {
 //  ECG RENDERER
 // ══════════════════════════════════════════════════════════════
 class ECGRenderer {
-    constructor(canvasId) {
+    constructor(canvasId, { sampleRate = 120, sweepSpeed = 90 } = {}) {
         this.canvas = document.getElementById(canvasId);
         this.ctx = this.canvas.getContext('2d', { alpha: false });
+        this.sampleRate = sampleRate;
+        this.sweepSpeed = sweepSpeed;
+        this.stepX = this.sweepSpeed / this.sampleRate;
+        this.data = [];
+        this.maxBufferSamples = Math.ceil(6 * this.sampleRate);
+        this.w = 0;
+        this.h = 0;
         this.handleResize = this.resize.bind(this);
         
         this.resize();
@@ -1714,12 +1533,12 @@ class ECGRenderer {
             this.resizeObserver = new ResizeObserver(this.handleResize);
             this.resizeObserver.observe(this.canvas.parentElement);
         }
-        
-        this.data = new Array(300).fill(0);
     }
     
     resize() {
         const rect = this.canvas.parentElement.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         this.canvas.width = Math.max(1, Math.round(rect.width * dpr));
         this.canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -1727,16 +1546,21 @@ class ECGRenderer {
         
         this.w = rect.width;
         this.h = rect.height;
+
+        const neededSamples = Math.ceil((this.w / this.sweepSpeed) * this.sampleRate) + Math.ceil(this.sampleRate);
+        this.maxBufferSamples = Math.max(this.maxBufferSamples, neededSamples, Math.ceil(6 * this.sampleRate));
     }
     
     pushData(val) {
         this.data.push(val);
-        if (this.data.length > 300) {
-            this.data.shift();
+        if (this.data.length > this.maxBufferSamples) {
+            this.data.splice(0, this.data.length - this.maxBufferSamples);
         }
     }
     
     draw() {
+        if (!this.w || !this.h) return;
+
         this.ctx.fillStyle = '#0B0F19';
         this.ctx.fillRect(0, 0, this.w, this.h);
         
@@ -1755,18 +1579,21 @@ class ECGRenderer {
         }
         this.ctx.stroke();
         
-        if (this.data.length > 0) {
+        const visibleSamples = Math.min(this.data.length, Math.ceil(this.w / this.stepX) + 2);
+        if (visibleSamples > 1) {
             this.ctx.beginPath();
             
-            const stepX = this.w / 300;
-            const midY = this.h / 2;
-            const scaleY = this.h / 5;
+            const startIdx = this.data.length - visibleSamples;
+            const midY = this.h * 0.54;
+            const scaleY = this.h / 4.8;
+            const firstX = this.w - (visibleSamples - 1) * this.stepX;
+            const lastX = this.w;
             
-            for (let i = 0; i < this.data.length; i++) {
-                const x = i * stepX;
-                const y = midY - (this.data[i] * scaleY);
+            for (let k = 0; k < visibleSamples; k++) {
+                const x = firstX + k * this.stepX;
+                const y = midY - (this.data[startIdx + k] * scaleY);
                 
-                if (i === 0) this.ctx.moveTo(x, y);
+                if (k === 0) this.ctx.moveTo(x, y);
                 else this.ctx.lineTo(x, y);
             }
             
@@ -1775,16 +1602,18 @@ class ECGRenderer {
             this.ctx.strokeStyle = '#38BDF8';
             this.ctx.lineWidth = 2.5;
             this.ctx.lineJoin = 'round';
+            this.ctx.lineCap = 'round';
             this.ctx.stroke();
             
             this.ctx.shadowBlur = 0;
             
-            const grad = this.ctx.createLinearGradient(0, midY - scaleY*2, 0, this.h);
+            const grad = this.ctx.createLinearGradient(0, midY - scaleY * 2, 0, this.h);
             grad.addColorStop(0, 'rgba(56, 189, 248, 0.2)');
             grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
             
-            this.ctx.lineTo(this.w, this.h);
-            this.ctx.lineTo(0, this.h);
+            this.ctx.lineTo(lastX, this.h);
+            this.ctx.lineTo(firstX, this.h);
+            this.ctx.closePath();
             this.ctx.fillStyle = grad;
             this.ctx.fill();
         }
@@ -1798,7 +1627,13 @@ class ECGRenderer {
 class App {
     constructor() {
         this.simulator = new ECGSimulator();
-        this.renderer = new ECGRenderer('ecgCanvas');
+        this.ecgSampleRate = 120;
+        this.ecgSweepSpeed = 90;
+        this.ecgSampleAccumulator = 0;
+        this.renderer = new ECGRenderer('ecgCanvas', {
+            sampleRate: this.ecgSampleRate,
+            sweepSpeed: this.ecgSweepSpeed
+        });
         this.activeTab = 'live';
         this.ecgFrame = null;
         this.lastEcgFrame = null;
@@ -1845,8 +1680,24 @@ class App {
         
         // Load profile from localStorage
         this.loadProfile();
+        this.seedEcgBuffer();
         
         this.init();
+    }
+
+    seedEcgBuffer() {
+        const sampleCount = Math.ceil(6 * this.ecgSampleRate);
+        const sampleDt = 1 / this.ecgSampleRate;
+        let latestData = null;
+
+        for (let i = 0; i < sampleCount; i++) {
+            latestData = this.simulator.getEcgPoint(sampleDt);
+            this.renderer.pushData(latestData.val);
+        }
+
+        if (latestData) {
+            this.renderMetrics(latestData);
+        }
     }
     
     init() {
@@ -1859,9 +1710,6 @@ class App {
             this.bpmIcon.style.opacity = this.bpmIconVisible ? '1' : '0.5';
             this.bpmIcon.style.transform = this.bpmIconVisible ? 'scale(1.1)' : 'scale(1)';
         }, 800);
-        
-        // ESP32 Connection Animation (4-step)
-        this.runConnectionAnimation();
 
         this.handleChartResize = () => {
             if (this.trendsInitialized) {
@@ -1877,8 +1725,9 @@ class App {
         if (this.activeTab !== 'live' || document.hidden) return;
 
         const frameInterval = 1000 / 30;
-        if (this.lastEcgFrame === null || time - this.lastEcgFrame >= frameInterval) {
-            const dt = this.lastEcgFrame === null ? frameInterval / 1000 : Math.min((time - this.lastEcgFrame) / 1000, 0.05);
+        const frameThreshold = frameInterval - 2;
+        if (this.lastEcgFrame === null || time - this.lastEcgFrame >= frameThreshold) {
+            const dt = this.lastEcgFrame === null ? frameInterval / 1000 : Math.min((time - this.lastEcgFrame) / 1000, 0.1);
             this.lastEcgFrame = time;
             this.updateData(dt);
             this.renderer.draw();
@@ -1896,64 +1745,27 @@ class App {
             cancelAnimationFrame(this.ecgFrame);
             this.ecgFrame = null;
             this.lastEcgFrame = null;
+            this.ecgSampleAccumulator = 0;
         }
-    }
-
-    // ─── ESP32 4-Step Connection Animation ───
-    runConnectionAnimation() {
-        const steps = [
-            { id: 'connStep1', hId: 'hStep1', label: 'Modül aranıyor...', delay: 240 },
-            { id: 'connStep2', hId: 'hStep2', label: 'Bluetooth bulundu', delay: 240 },
-            { id: 'connStep3', hId: 'hStep3', label: 'Kalibrasyon', delay: 260 },
-            { id: 'connStep4', hId: 'hStep4', label: 'Bağlandı', delay: 240 }
-        ];
-
-        const connStatus = document.getElementById('connectionStatus');
-        const connOverlay = document.getElementById('connOverlay');
-        let currentStep = 0;
-
-        const advanceStep = () => {
-            if (currentStep >= steps.length) {
-                // All done
-                connStatus.innerHTML = '● ESP32 Bağlı';
-                connStatus.style.color = 'var(--success)';
-                setTimeout(() => {
-                    connOverlay.classList.add('hidden');
-                    setTimeout(() => connOverlay.style.display = 'none', 250);
-                }, 120);
-                return;
-            }
-
-            const step = steps[currentStep];
-            const stepEl = document.getElementById(step.id);
-            const headerStepEl = document.getElementById(step.hId);
-
-            // Activate current step
-            stepEl.classList.add('active');
-            headerStepEl.classList.add('active');
-            connStatus.innerHTML = '● ' + step.label;
-            connStatus.style.color = 'var(--text-accent)';
-
-            setTimeout(() => {
-                // Mark done
-                stepEl.classList.remove('active');
-                stepEl.classList.add('done');
-                headerStepEl.classList.remove('active');
-                headerStepEl.classList.add('done');
-
-                currentStep++;
-                setTimeout(advanceStep, 70);
-            }, step.delay);
-        };
-
-        // Start after a brief initial delay
-        setTimeout(advanceStep, 120);
     }
     
     updateData(dt) {
-        const data = this.simulator.getEcgPoint(dt);
-        this.renderer.pushData(data.val);
-        
+        const sampleDt = 1 / this.ecgSampleRate;
+        this.ecgSampleAccumulator += dt;
+
+        let latestData = null;
+        while (this.ecgSampleAccumulator >= sampleDt) {
+            this.ecgSampleAccumulator -= sampleDt;
+            latestData = this.simulator.getEcgPoint(sampleDt);
+            this.renderer.pushData(latestData.val);
+        }
+
+        if (latestData) {
+            this.renderMetrics(latestData);
+        }
+    }
+
+    renderMetrics(data) {
         this.bpmValue.innerText = data.bpm;
         this.stressValue.innerText = data.stressLabel;
         
